@@ -14,7 +14,7 @@
             @if(session('error')) <div class="alert danger">{{ session('error') }}</div> @endif
             <form method="POST" action="{{ route('login.process') }}">
                 @csrf
-                <label>Masuk sebagai</label>
+                <label>Masuk sebagaii</label>
                 <div class="role-grid">
                  @foreach ([
                         'resepsionis' => 'Resepsionis',
