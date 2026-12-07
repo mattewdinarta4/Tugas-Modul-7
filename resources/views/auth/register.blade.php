@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Daftar - Klinik Sehat</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-klinik.png') }}">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: Inter, Arial, Helvetica, sans-serif; }
         body { min-height: 100vh; background: #fff; display: flex; align-items: center; justify-content: center; }
@@ -14,10 +15,6 @@
             display: flex; flex-direction: column; justify-content: space-between;
         }
         .brand { display: flex; align-items: center; gap: 14px; font-size: 18px; font-weight: bold; }
-        .brand-icon {
-            width: 34px; height: 34px; background: white; color: #07547d; border-radius: 6px;
-            display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold;
-        }
         .hero-content { margin-top: 28px; }
         .hero-content h1 { font-size: 23px; line-height: 1.35; max-width: 360px; margin-bottom: 28px; }
         .hero-list { list-style: none; }
@@ -113,7 +110,7 @@
     <section class="register-hero">
         <div>
             <div class="brand">
-                <div class="brand-icon">+</div>
+                <img src="{{ asset('images/logo-klinik.png') }}" alt="Logo Klinik Sehat" style="width:44px;height:44px;object-fit:contain;flex-shrink:0;">
                 <span>Klinik Sehat</span>
             </div>
             <div class="hero-content">

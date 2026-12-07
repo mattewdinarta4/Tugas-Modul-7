@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $title ?? 'Klinik Sehat' }}</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-klinik.png') }}">
     <link rel="stylesheet" href="{{ asset('css/clinic.css') }}">
 </head>
 <body>
@@ -20,7 +21,7 @@
 <div class="app-shell">
     <aside class="sidebar">
         <a class="brand" href="{{ route('dashboard') }}">
-            <span class="brand-icon">+</span>
+            <img src="{{ asset('images/logo-klinik.png') }}" alt="Logo Klinik Sehat" style="width:36px;height:36px;object-fit:contain;flex-shrink:0;">
             <span>Klinik Sehat</span>
         </a>
         <nav class="nav-menu" aria-label="Menu utama">

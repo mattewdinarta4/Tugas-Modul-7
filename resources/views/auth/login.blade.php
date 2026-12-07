@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>Masuk - Klinik Sehat</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-klinik.png') }}">
     <link rel="stylesheet" href="{{ asset('css/clinic.css') }}">
 </head>
 <body class="login-body">
 <div class="login-page">
     <section class="login-hero">
         <div class="brand login-brand">
-            <span class="brand-icon white">+</span>
+            <img src="{{ asset('images/logo-klinik.png') }}" alt="Logo Klinik Sehat" style="width:44px;height:44px;object-fit:contain;flex-shrink:0;">
             <span>Klinik Sehat</span>
         </div>
         <h1>Rekam medis digital untuk<br>pelayanan yang lebih cepat<br>dan aman</h1>
@@ -48,7 +49,7 @@
                             'dokter' => 'Dokter',
                             'perawat' => 'Perawat',
                             'apoteker' => 'Apoteker'
-                        ] as $value =>$label)
+                        ] as $value => $label)
                             <label class="role-option">
                                 <input type="radio"
                                     name="role"
@@ -101,8 +102,10 @@
 
                 <button class="btn primary full" type="submit" data-loading-text="Memproses masuk...">Masuk</button>
 
-                <div class="demo-box">
-                    Akun demo Resepsionis: <b>resepsionis@kliniksihat.id</b> &middot; kata sandi <b>Sehat2026</b>
+                <div class="demo-box" style="line-height:1.6;">
+                    <b>Akun demo (password: Sehat2026):</b><br>
+                    resepsionis@kliniksihat.id &middot; dokter@kliniksihat.id<br>
+                    perawat@kliniksihat.id &middot; apoteker@kliniksihat.id
                 </div>
             </form>
 
