@@ -7,6 +7,16 @@
     <link rel="stylesheet" href="{{ asset('css/clinic.css') }}">
 </head>
 <body>
+@php
+    $role = session('user_role', 'resepsionis');
+    $searchAction = $role === 'apoteker' ? route('rx.index') : route('patients.index');
+    $searchPlaceholder = match ($role) {
+        'apoteker' => 'Cari resep atau obat...',
+        'dokter' => 'Cari pasien atau riwayat...',
+        default => 'Cari pasien (nama / NIK / No. RM)...',
+    };
+@endphp
+
 <div class="app-shell">
     <aside class="sidebar">
         <a class="brand" href="{{ route('dashboard') }}">
@@ -17,15 +27,49 @@
             <a class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
                 <span aria-hidden="true">&#9638;</span> Dashboard
             </a>
-            <a class="nav-item {{ request()->routeIs('queue.*') ? 'active' : '' }}" href="{{ route('queue.index') }}">
-                <span aria-hidden="true">&#9783;</span> Antrean
-            </a>
-            <a class="nav-item {{ request()->routeIs('patients.*') ? 'active' : '' }}" href="{{ route('patients.index') }}">
-                <span aria-hidden="true">&#9786;</span> Data Pasien
-            </a>
-            <a class="nav-item {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">
-                <span aria-hidden="true">&#9637;</span> Laporan Harian
-            </a>
+
+            @if(in_array($role, ['resepsionis', 'dokter', 'perawat']))
+                <a class="nav-item {{ request()->routeIs('queue.*') ? 'active' : '' }}" href="{{ route('queue.index') }}">
+                    <span aria-hidden="true">&#9783;</span> Antrean
+                </a>
+                <a class="nav-item {{ request()->routeIs('patients.*') ? 'active' : '' }}" href="{{ route('patients.index') }}">
+                    <span aria-hidden="true">&#9786;</span> Data Pasien
+                </a>
+            @endif
+
+            @if($role === 'perawat')
+                <a class="nav-item {{ request()->routeIs('ttv.*') ? 'active' : '' }}" href="{{ route('ttv.index') }}">
+                    <span aria-hidden="true">&#9829;</span> Input Tanda Vital
+                </a>
+            @endif
+
+            @if(in_array($role, ['dokter', 'perawat']))
+                <a class="nav-item {{ request()->routeIs('exam.*') ? 'active' : '' }}" href="{{ route('exam.index') }}">
+                    <span aria-hidden="true">&#10010;</span> {{ $role === 'perawat' ? 'Anamnesis Awal' : 'Pemeriksaan' }}
+                </a>
+                <a class="nav-item {{ request()->routeIs('history.*') ? 'active' : '' }}" href="{{ route('history.index') }}">
+                    <span aria-hidden="true">&#10226;</span> Riwayat Medis
+                </a>
+            @endif
+
+            @if(in_array($role, ['apoteker', 'dokter']))
+                <a class="nav-item {{ request()->routeIs('rx.*') ? 'active' : '' }}" href="{{ route('rx.index') }}">
+                    <span aria-hidden="true">&#8478;</span> E-Resep
+                </a>
+            @endif
+
+            @if($role === 'apoteker')
+                <a class="nav-item {{ request()->routeIs('stock.*') ? 'active' : '' }}" href="{{ route('stock.index') }}">
+                    <span aria-hidden="true">&#9636;</span> Stok Obat
+                </a>
+            @endif
+
+            @if(in_array($role, ['resepsionis', 'apoteker']))
+                <a class="nav-item {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}">
+                    <span aria-hidden="true">&#9637;</span> Laporan Harian
+                </a>
+            @endif
+
             <a class="nav-item {{ request()->routeIs('settings.*') ? 'active' : '' }}" href="{{ route('settings.index') }}">
                 <span aria-hidden="true">&#9881;</span> Profil &amp; Pengaturan
             </a>
@@ -34,9 +78,9 @@
 
     <main class="main-area">
         <header class="topbar">
-            <form class="top-search" action="{{ route('patients.index') }}" method="GET" role="search">
+            <form class="top-search" action="{{ $searchAction }}" method="GET" role="search">
                 <span aria-hidden="true">&#8981;</span>
-                <input type="search" name="q" value="{{ request('q') }}" placeholder="Cari pasien (nama / NIK / No. RM)..." aria-label="Cari pasien">
+                <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ $searchPlaceholder }}" aria-label="{{ $searchPlaceholder }}">
             </form>
 
             <div class="top-actions">
@@ -46,9 +90,23 @@
                     </button>
                     <div id="notifDropdown" class="topbar-dropdown" hidden>
                         <div class="topbar-dropdown-head">Notifikasi Klinik</div>
-                        <a href="{{ route('patients.index') }}">Nama mirip terdeteksi — periksa NIK pasien</a>
-                        <a href="{{ route('queue.index') }}">Cek daftar pasien belum check-in hari ini</a>
-                        <a href="{{ route('dashboard') }}">Pra-registrasi online menunggu konfirmasi</a>
+                        @if($role === 'dokter')
+                            <a href="{{ route('exam.index') }}">Siti Nurhaliza siap diperiksa</a>
+                            <a href="{{ route('rx.index') }}">Resep RX-0453 menunggu apoteker</a>
+                            <a href="{{ route('history.index') }}">Alergi baru tercatat: Agus Setiawan</a>
+                        @elseif($role === 'perawat')
+                            <a href="{{ route('ttv.index') }}">3 pasien menunggu input TTV</a>
+                            <a href="{{ route('queue.index') }}">Siti Nurhaliza siap ke dokter</a>
+                            <a href="{{ route('queue.index') }}">Antrean A-007 belum check-in</a>
+                        @elseif($role === 'apoteker')
+                            <a href="{{ route('rx.index') }}">Resep baru RX-0454 — cek alergi</a>
+                            <a href="{{ route('stock.index') }}">Stok Amoxicillin menipis</a>
+                            <a href="{{ route('rx.index') }}">2 resep siap diserahkan</a>
+                        @else
+                            <a href="{{ route('patients.index') }}">Nama mirip terdeteksi — periksa NIK pasien</a>
+                            <a href="{{ route('queue.index') }}">Cek daftar pasien belum check-in hari ini</a>
+                            <a href="{{ route('dashboard') }}">Pra-registrasi online menunggu konfirmasi</a>
+                        @endif
                     </div>
                 </div>
 
@@ -62,7 +120,7 @@
                         <div class="topbar-dropdown-head">
                             {{ session('user_name', 'Sari Wulandari') }}
                             <div style="font-weight:400;font-size:11px;color:#617789;text-transform:capitalize;">
-                                {{ session('user_role', 'resepsionis') }}
+                                {{ $role }}
                             </div>
                         </div>
                         <a href="{{ route('settings.index') }}">Profil &amp; Pengaturan</a>
