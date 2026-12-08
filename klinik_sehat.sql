@@ -24,7 +24,7 @@ CREATE TABLE `users` (
   `email` varchar(255) NOT NULL,
   `password` varchar(255) NOT NULL,
   `role` enum('resepsionis','dokter','perawat','apoteker') NOT NULL DEFAULT 'resepsionis',
-  `nohp` int(10) NOT NULL,
+  `nohp` varchar(20) DEFAULT NULL,
   `remember_token` varchar(100) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
@@ -118,8 +118,11 @@ CREATE TABLE `password_reset_tokens` (
 -- DATA AWAL
 -- =========================================================
 
-INSERT INTO `users` (`id`,`name`,`email`,`password`,`role`,`remember_token`,`created_at`,`updated_at`) VALUES
-(1,'Sari Wulandari','resepsionis@kliniksihat.id','$2y$12$fiDbcAUQCoemc3qOyMd6N.UYBSyn3fRHYHmWQZF7bp1CXP/ic04Xy','resepsionis',NULL,'2026-11-30 03:40:00','2026-11-30 03:40:00');
+INSERT INTO `users` (`id`,`name`,`email`,`password`,`role`,`nohp`,`remember_token`,`created_at`,`updated_at`) VALUES
+(1,'Sari Wulandari','resepsionis@kliniksihat.id','$2y$12$fiDbcAUQCoemc3qOyMd6N.UYBSyn3fRHYHmWQZF7bp1CXP/ic04Xy','resepsionis','081234567800',NULL,'2026-11-30 03:40:00','2026-11-30 03:40:00'),
+(2,'dr. Andika Pratama','dokter@kliniksihat.id','$2y$12$fiDbcAUQCoemc3qOyMd6N.UYBSyn3fRHYHmWQZF7bp1CXP/ic04Xy','dokter','081234567801',NULL,'2026-11-30 03:40:00','2026-11-30 03:40:00'),
+(3,'Rina Anggraini','perawat@kliniksihat.id','$2y$12$fiDbcAUQCoemc3qOyMd6N.UYBSyn3fRHYHmWQZF7bp1CXP/ic04Xy','perawat','081234567802',NULL,'2026-11-30 03:40:00','2026-11-30 03:40:00'),
+(4,'Nisa Amelia','apoteker@kliniksihat.id','$2y$12$fiDbcAUQCoemc3qOyMd6N.UYBSyn3fRHYHmWQZF7bp1CXP/ic04Xy','apoteker','081234567803',NULL,'2026-11-30 03:40:00','2026-11-30 03:40:00');
 
 INSERT INTO `departments` (`id`,`name`,`created_at`,`updated_at`) VALUES
 (1,'Umum','2026-11-30 03:40:00','2026-11-30 03:40:00'),
@@ -162,13 +165,15 @@ INSERT INTO `clinic_notifications` (`id`,`title`,`message`,`is_read`,`created_at
 (2,'Pra-registrasi baru','Eka Wulandari melakukan pra-registrasi untuk poli Umum pukul 10:30.',0,'2026-11-30 03:40:00','2026-11-30 03:40:00'),
 (3,'Pra-registrasi baru','Doni Saputra melakukan pra-registrasi untuk poli Gigi pukul 11:00.',0,'2026-11-30 03:40:00','2026-11-30 03:40:00');
 
-ALTER TABLE `users` AUTO_INCREMENT=2;
+ALTER TABLE `users` AUTO_INCREMENT=5;
 ALTER TABLE `departments` AUTO_INCREMENT=4;
 ALTER TABLE `doctors` AUTO_INCREMENT=4;
 ALTER TABLE `patients` AUTO_INCREMENT=12;
 ALTER TABLE `visits` AUTO_INCREMENT=12;
 ALTER TABLE `clinic_notifications` AUTO_INCREMENT=4;
 
--- Login demo:
--- Email    : resepsionis@kliniksihat.id
--- Password : Sehat2026
+-- Login demo (semua password: Sehat2026):
+-- Resepsionis : resepsionis@kliniksihat.id
+-- Dokter      : dokter@kliniksihat.id
+-- Perawat     : perawat@kliniksihat.id
+-- Apoteker    : apoteker@kliniksihat.id

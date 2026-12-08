@@ -19,23 +19,9 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/lupa-password', [AuthController::class, 'showforgotpassword'])->name('password.request');
 Route::post('/lupa-password', [AuthController::class, 'sendResetLink'])->name('password.email');
 
-// Halaman Perawat (Frontend Tahap 2)
-Route::get('/perawat', function () {
-    return view('nurse.index', ['title' => 'Dashboard Perawat - Klinik Sehat']);
-})->name('nurse.index');
-
-// Halaman Dokter (Frontend Tahap 2)
-Route::get('/dokter', function () {
-    return view('doctor.index', ['title' => 'Workspace Dokter - Klinik Sehat']);
-})->name('doctor.index');
-
-// Halaman Apoteker (Frontend Tahap 2)
-Route::get('/apoteker', function () {
-    return view('pharmacist.index', ['title' => 'Workspace Apoteker - Klinik Sehat']);
-})->name('pharmacist.index');
-
 Route::middleware('receptionist')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/antrean', [QueueController::class, 'index'])->name('queue.index');
     Route::get('/pasien', [PatientController::class, 'index'])->name('patients.index');
     Route::get('/pasien/baru', [PatientController::class, 'create'])->name('patients.create');
     Route::post('/pasien', [PatientController::class, 'store'])->name('patients.store');
@@ -43,7 +29,13 @@ Route::middleware('receptionist')->group(function () {
     Route::post('/kunjungan', [VisitController::class, 'store'])->name('visits.store');
     Route::get('/kunjungan/{visit}', [VisitController::class, 'show'])->name('visits.show');
     Route::post('/kunjungan/{visit}/check-in', [VisitController::class, 'checkIn'])->name('visits.checkin');
-    Route::get('/antrean', [QueueController::class, 'index'])->name('queue.index');
     Route::view('/laporan-harian', 'reports.index')->name('reports.index');
     Route::view('/profil-pengaturan', 'settings.index')->name('settings.index');
+
+    // Halaman terpisah untuk Perawat, Dokter, dan Apoteker
+    Route::view('/ttv', 'nurse.ttv', ['title' => 'Input Tanda Vital - Klinik Sehat'])->name('ttv.index');
+    Route::view('/pemeriksaan', 'clinical.exam', ['title' => 'Pemeriksaan - Klinik Sehat'])->name('exam.index');
+    Route::view('/riwayat', 'clinical.history', ['title' => 'Riwayat Medis - Klinik Sehat'])->name('history.index');
+    Route::view('/resep', 'pharmacy.rx', ['title' => 'E-Resep - Klinik Sehat'])->name('rx.index');
+    Route::view('/stok', 'pharmacy.stock', ['title' => 'Stok Obat - Klinik Sehat'])->name('stock.index');
 });
