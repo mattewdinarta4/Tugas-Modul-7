@@ -7,6 +7,7 @@ use App\Http\Controllers\QueueController;
 use App\Http\Controllers\VisitController;
 use Illuminate\Support\Facades\Route;
 
+
 Route::get('/', fn () => redirect()->route('login'));
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.process');
@@ -22,9 +23,11 @@ Route::post('/lupa-password', [AuthController::class, 'sendResetLink'])->name('p
 Route::middleware('receptionist')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/antrean', [QueueController::class, 'index'])->name('queue.index');
+
     Route::get('/pasien', [PatientController::class, 'index'])->name('patients.index');
     Route::get('/pasien/baru', [PatientController::class, 'create'])->name('patients.create');
     Route::post('/pasien', [PatientController::class, 'store'])->name('patients.store');
+    
     Route::get('/kunjungan/baru', [VisitController::class, 'create'])->name('visits.create');
     Route::post('/kunjungan', [VisitController::class, 'store'])->name('visits.store');
     Route::get('/kunjungan/{visit}', [VisitController::class, 'show'])->name('visits.show');
@@ -38,4 +41,8 @@ Route::middleware('receptionist')->group(function () {
     Route::view('/riwayat', 'clinical.history', ['title' => 'Riwayat Medis - Klinik Sehat'])->name('history.index');
     Route::view('/resep', 'pharmacy.rx', ['title' => 'E-Resep - Klinik Sehat'])->name('rx.index');
     Route::view('/stok', 'pharmacy.stock', ['title' => 'Stok Obat - Klinik Sehat'])->name('stock.index');
+
+    // Mengubah data pasien
+    Route::put('/patients/{patient}', [PatientController::class, 'update'])->name('patients.update');
+
 });
