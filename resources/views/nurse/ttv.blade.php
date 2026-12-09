@@ -1,6 +1,22 @@
 @extends('layouts.app')
 
 @section('content')
+@php
+    $ttvMap = $visits->mapWithKeys(function ($v) {
+        return [
+            $v->id => [
+                'id' => $v->id,
+                'queue' => 'A-' . str_pad($v->queue_number, 3, '0', STR_PAD_LEFT),
+                'name' => $v->patient->name,
+                'td' => $v->vitalSign?->blood_pressure ?? '',
+                'nadi' => $v->vitalSign?->pulse ?? '',
+                'suhu' => $v->vitalSign?->temperature ?? '',
+                'bb' => $v->vitalSign?->weight_height ?? '',
+            ],
+        ];
+    });
+@endphp
+
 <div class="page-head">
     <div>
         <div class="breadcrumb"><a href="{{ route('dashboard') }}">Dashboard</a> &rsaquo; Input Tanda Vital</div>
@@ -8,19 +24,19 @@
         <p>Catat tekanan darah, nadi, suhu, dan BB/TB sebelum pasien masuk ke ruang dokter.</p>
     </div>
     <div class="head-buttons">
-        <button type="button" class="btn outline" id="ttvRefreshBtn">&#8635; Segarkan</button>
+        <a href="{{ route('ttv.index') }}" class="btn outline" data-skeleton-click="#ttvTableWrap">&#8635; Segarkan</a>
     </div>
 </div>
 
 <div class="stats-grid" style="margin-top:0;">
     <div class="stat-card">
         <span>Menunggu TTV</span>
-        <strong id="ttvStatWait">3</strong>
+        <strong>{{ $waitingCount }}</strong>
         <small>Perlu diukur</small>
     </div>
     <div class="stat-card">
         <span>TTV selesai</span>
-        <strong id="ttvStatDone">2</strong>
+        <strong>{{ $doneCount }}</strong>
         <small>Siap ke dokter</small>
     </div>
 </div>
@@ -41,7 +57,43 @@
                         <th>Aksi</th>
                     </tr>
                 </thead>
-                <tbody id="ttvTableBody"></tbody>
+                <tbody>
+                    @forelse($visits as $v)
+                        @php
+                            $qCode = 'A-' . str_pad($v->queue_number, 3, '0', STR_PAD_LEFT);
+                            $badge = $v->status === 'Menunggu TTV' ? 'status-menunggu-ttv' : 'status-siap-diperiksa';
+                        @endphp
+                        <tr>
+                            <td><b>{{ $qCode }}</b></td>
+                            <td>
+                                <b>{{ $v->patient->name }}</b>
+                                @if($v->patient->drug_allergy)
+                                    <em class="allergy">&#9888; {{ $v->patient->drug_allergy }}</em>
+                                @endif
+                                @if($v->vitalSign)
+                                    <small>TD {{ $v->vitalSign->blood_pressure }} &middot; Nadi {{ $v->vitalSign->pulse }} &middot; {{ $v->vitalSign->temperature }}&deg;C</small>
+                                @endif
+                            </td>
+                            <td>{{ $v->department->name }}</td>
+                            <td><span class="status {{ $badge }}">{{ $v->status }}</span></td>
+                            <td>
+                                <button type="button" class="btn primary small" onclick="pickTtv({{ $v->id }})">
+                                    {{ $v->vitalSign ? 'Ubah TTV' : 'Input TTV' }}
+                                </button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-state" style="padding:24px 12px;">
+                                    <h3>Belum ada antrean TTV hari ini</h3>
+                                    <p>Pasien akan muncul di sini setelah Resepsionis melakukan check-in di halaman Antrean.</p>
+                                    <a href="{{ route('queue.index') }}" class="btn outline small">Lihat Antrean</a>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
             </table>
         </div>
     </section>
@@ -50,29 +102,37 @@
         <div class="panel-head">
             <h2>Form Input TTV</h2>
         </div>
-        <form id="ttvForm" data-validate="true" style="display:flex;flex-direction:column;gap:12px;">
+        <form id="ttvForm" method="POST" action="{{ route('ttv.store') }}" data-validate="true" style="display:flex;flex-direction:column;gap:12px;">
+            @csrf
             <div class="field">
                 <label for="ttvPatient">Pasien</label>
-                <select id="ttvPatient" required></select>
+                <select id="ttvPatient" name="visit_id" required>
+                    <option value="">Pilih pasien...</option>
+                    @foreach($visits as $v)
+                        <option value="{{ $v->id }}" {{ (string) old('visit_id', $selectedVisitId) === (string) $v->id ? 'selected' : '' }}>
+                            A-{{ str_pad($v->queue_number, 3, '0', STR_PAD_LEFT) }} &mdash; {{ $v->patient->name }} ({{ $v->status }})
+                        </option>
+                    @endforeach
+                </select>
             </div>
             <div class="form-grid" style="gap:10px;">
                 <div class="field">
                     <label for="ttvTd">Tekanan Darah (mmHg)</label>
-                    <input type="text" id="ttvTd" placeholder="120/80" required>
+                    <input type="text" id="ttvTd" name="blood_pressure" value="{{ old('blood_pressure') }}" placeholder="120/80" required>
                 </div>
                 <div class="field">
                     <label for="ttvNadi">Nadi (/menit)</label>
-                    <input type="number" id="ttvNadi" min="30" max="200" placeholder="78" required>
+                    <input type="number" id="ttvNadi" name="pulse" value="{{ old('pulse') }}" min="30" max="220" placeholder="78" required>
                 </div>
             </div>
             <div class="form-grid" style="gap:10px;">
                 <div class="field">
-                    <label for="ttvSuhu">Suhu (°C)</label>
-                    <input type="number" step="0.1" id="ttvSuhu" min="34" max="42" placeholder="36.8" required>
+                    <label for="ttvSuhu">Suhu (&deg;C)</label>
+                    <input type="number" step="0.1" id="ttvSuhu" name="temperature" value="{{ old('temperature') }}" min="34" max="43" placeholder="36.8" required>
                 </div>
                 <div class="field">
                     <label for="ttvBb">Berat / Tinggi</label>
-                    <input type="text" id="ttvBb" placeholder="65 kg / 170 cm" required>
+                    <input type="text" id="ttvBb" name="weight_height" value="{{ old('weight_height') }}" placeholder="65 kg / 170 cm" required>
                 </div>
             </div>
             <button type="submit" class="btn primary full" id="ttvSaveBtn" data-loading-text="Menyimpan TTV...">
@@ -84,68 +144,33 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const queue = [
-        { id: 'A-003', name: 'Budi Santoso', poli: 'Gigi', allergy: '', status: 'Menunggu TTV', td: '', nadi: '', suhu: '', bb: '' },
-        { id: 'A-004', name: 'Dewi Lestari', poli: 'Anak', allergy: 'Amoxicillin', status: 'Menunggu TTV', td: '', nadi: '', suhu: '', bb: '' },
-        { id: 'A-005', name: 'Agus Setiawan', poli: 'Umum', allergy: 'Sulfa', status: 'Menunggu TTV', td: '', nadi: '', suhu: '', bb: '' },
-        { id: 'A-002', name: 'Siti Nurhaliza', poli: 'Umum', allergy: 'Penisilin', status: 'Siap diperiksa', td: '118/76', nadi: '82', suhu: '37.4', bb: '58 kg / 160 cm' },
-        { id: 'A-006', name: 'Maya Putri', poli: 'Umum', allergy: '', status: 'Siap diperiksa', td: '110/70', nadi: '76', suhu: '36.6', bb: '52 kg / 158 cm' }
-    ];
-
-    const body = document.getElementById('ttvTableBody');
+    const ttvData = @json($ttvMap);
     const select = document.getElementById('ttvPatient');
+    const tdEl = document.getElementById('ttvTd');
+    const nadiEl = document.getElementById('ttvNadi');
+    const suhuEl = document.getElementById('ttvSuhu');
+    const bbEl = document.getElementById('ttvBb');
 
-    function render() {
-        document.getElementById('ttvStatWait').textContent = queue.filter(q => q.status === 'Menunggu TTV').length;
-        document.getElementById('ttvStatDone').textContent = queue.filter(q => q.status === 'Siap diperiksa').length;
-
-        select.innerHTML = '<option value="">Pilih pasien...</option>' + queue.map(q =>
-            `<option value="${q.id}">${q.id} — ${q.name} (${q.status})</option>`
-        ).join('');
-
-        body.innerHTML = queue.map(q => {
-            const al = q.allergy ? `<em class="allergy">&#9888; ${q.allergy}</em>` : '';
-            const badge = q.status === 'Siap diperiksa' ? 'status-siap-diperiksa' : 'status-menunggu-ttv';
-            return `<tr>
-                <td><b>${q.id}</b></td>
-                <td><b>${q.name}</b> ${al}</td>
-                <td>${q.poli}</td>
-                <td><span class="status ${badge}">${q.status}</span></td>
-                <td><button type="button" class="btn primary small" onclick="pickTtv('${q.id}')">${q.status === 'Siap diperiksa' ? 'Ubah TTV' : 'Input TTV'}</button></td>
-            </tr>`;
-        }).join('');
+    function fillFields(visitId) {
+        const item = ttvData[String(visitId)];
+        if (!item) return;
+        tdEl.value = item.td || '';
+        nadiEl.value = item.nadi || '';
+        suhuEl.value = item.suhu || '';
+        bbEl.value = item.bb || '';
     }
 
-    window.pickTtv = function (id) {
-        const q = queue.find(x => x.id === id);
-        if (!q) return;
-        select.value = q.id;
-        document.getElementById('ttvTd').value = q.td;
-        document.getElementById('ttvNadi').value = q.nadi;
-        document.getElementById('ttvSuhu').value = q.suhu;
-        document.getElementById('ttvBb').value = q.bb;
-        document.getElementById('ttvTd').focus();
+    window.pickTtv = function (visitId) {
+        select.value = String(visitId);
+        fillFields(visitId);
+        tdEl.focus();
     };
 
-    document.getElementById('ttvForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const q = queue.find(x => x.id === select.value);
-        if (!q) return;
-        q.td = document.getElementById('ttvTd').value.trim();
-        q.nadi = document.getElementById('ttvNadi').value.trim();
-        q.suhu = document.getElementById('ttvSuhu').value.trim();
-        q.bb = document.getElementById('ttvBb').value.trim();
-        q.status = 'Siap diperiksa';
-        render();
-        e.target.reset();
-        if (window.ClinicUX) window.ClinicUX.showToast(`TTV ${q.name} tersimpan. Pasien siap diperiksa dokter.`, 'success');
-    });
+    select.addEventListener('change', () => fillFields(select.value));
 
-    document.getElementById('ttvRefreshBtn').addEventListener('click', () => {
-        if (window.ClinicUX) window.ClinicUX.showToast('Daftar TTV diperbarui.', 'info');
-    });
-
-    render();
+    if (select.value && !tdEl.value) {
+        fillFields(select.value);
+    }
 });
 </script>
 @endsection
