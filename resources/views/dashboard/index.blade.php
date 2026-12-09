@@ -582,7 +582,7 @@
                                 <td><b>Siti Nurhaliza</b> <em class="allergy-tag">&#9888; Penisilin</em></td>
                                 <td>08:25</td>
                                 <td><span class="status status-siap-diperiksa">Siap diperiksa</span></td>
-                                <td><a href="{{ route('exam.index') }}" class="action-btn primary">Periksa</a></td>
+                                <td><a href="{{ route('queue.index') }}" class="action-btn primary">Periksa</a></td>
                             </tr>
                             <tr>
                                 <td><b>A-005</b></td>
@@ -920,7 +920,7 @@
             </a>
 
             <a href="{{ route('visits.create') }}" class="quick-card">
-                <b>Daftarkan Kunjungan</b>
+                <b>Daftarkan Kunjungan nya</b>
                 <span>Pilih poli, dokter, jam</span>
             </a>
 
