@@ -12,22 +12,23 @@ Aplikasi web manajemen klinik berbasis **Laravel**, **MySQL**, **CSS (`clinic.cs
   - Rifky Andrean
   - Octany Krystyn Br Damanik
 - **Repositori GitHub:** https://github.com/mattewdinarta4/Tugas-Modul-7
-- **Link Live Web (Produksi):** `https://[isi-link-deploy-setelah-online]`
+- **Link Live Web (Produksi):** https://tugas-modul-7-production.up.railway.app
 - **Desain Figma (Modul 5):** https://www.figma.com/design/qlz0LK5quzFae4y6pBnpdz/wireframe?node-id=170-228
 
 ---
 
 ## Penjelasan Sumber Data & Layanan Form
 
-Aplikasi menggunakan arsitektur **two-way (Read & Write)** yang memadukan database relasional dan *state* interaktif di sisi klien:
+Aplikasi menggunakan arsitektur **two-way (Read & Write)** yang menghubungkan antarmuka interaktif dengan database relasional di cloud:
 
-1. **Database MySQL (`klinik_sehat`) via Laravel Eloquent ORM**
-   - **Autentikasi & Manajemen Akun:** Tabel `users` (Login, Register staf baru, dan pemulihan kata sandi di `password_reset_tokens`).
-   - **Data Pasien, Kunjungan & Antrean:** Tabel `patients`, `departments`, `doctors`, `visits`, dan `clinic_notifications` mendukung operasi tambah data, pencarian (*search*), filter status/poli, *check-in*, dan pembaruan status antrean secara langsung ke database.
-2. **Data Dinamis & State Interaktif (JavaScript — `clinic-ux.js` & Blade Views)**
-   - Modul lanjutan lintas peran (`/ttv`, `/pemeriksaan`, `/riwayat`, `/resep`, `/stok`, serta Laporan Harian Apoteker) merender data secara dinamis dengan fitur pencarian, filter, dan perubahan status secara *real-time* di layar, sehingga siap disambungkan penuh ke *controller* backend lanjutan.
+1. **Database MySQL (`klinik_sehat`) via Laravel Eloquent & Query Builder (Hosting: Railway)**
+   - **Autentikasi & Manajemen Akun:** Tabel `users` (Login berbasis peran, Register pengajuan akun staf baru, dan pemulihan kata sandi pada `password_reset_tokens`).
+   - **Operasional Resepsionis & Antrean:** Tabel `patients`, `departments`, `doctors`, `visits`, dan `clinic_notifications` mendukung pendaftaran pasien baru, pembaruan data pasien, pencarian (*search*), filter status/poli, *check-in*, dan transisi status antrean secara langsung ke database.
+   - **Layanan Klinis & Farmasi Lintas Peran:** Tabel `vital_signs`, `medical_records`, `prescriptions`, `prescription_items`, dan `medicines` terhubung ke controller backend (`TtvController`, `ClinicalController`, `PharmacyController`) untuk pencatatan TTV, pemeriksaan dokter, pembuatan E-Resep, pembaruan status obat, pengelolaan stok obat, serta laporan harian.
+2. **Interaktivitas Klien & UX States (`clinic-ux.js` & `clinic.css`)**
+   - Menangani validasi input *inline* beserta sanitasi spasi (`.trim()`), animasi *loading skeleton*, penguncian tombol saat submit, *empty state* dengan tombol reset pencarian, *banner* deteksi koneksi terputus, dan *toast notification*.
 3. **Keamanan Konfigurasi**
-   - Seluruh kredensial database dan *app key* disimpan secara lokal pada file `.env` yang dikecualikan melalui `.gitignore` sehingga tidak ikut terunggah ke repositori publik.
+   - Seluruh kredensial database (`DB_HOST`, `DB_PASSWORD`, `APP_KEY`) disimpan di *Environment Variables* Railway dan dikecualikan dari repositori publik melalui `.gitignore` (`.env` tidak ikut ter-upload).
 
 ---
 
@@ -44,13 +45,13 @@ Aplikasi menggunakan arsitektur **two-way (Read & Write)** yang memadukan databa
 
 ## Panduan Singkat Uji Coba untuk Mentor
 
-Mentor dapat mencoba alur fungsional aplikasi secara langsung melalui langkah berikut:
+Mentor dapat mencoba alur fungsional aplikasi secara langsung melalui link produksi (`https://tugas-modul-7-production.up.railway.app`) dengan langkah berikut:
 
 1. **Uji Autentikasi & Validasi Form (`/login` & `/register`)**
    - Coba klik tombol **Masuk** dalam keadaan kosong atau format email salah untuk melihat **validasi inline** di bawah kolom dan sanitasi spasi (`.trim()`).
    - Login menggunakan salah satu akun demo di atas (misalnya `resepsionis@kliniksihat.id` / `Sehat2026`, pilih peran **Resepsionis**) untuk melihat status tombol *loading* (`Memproses masuk...`) dan **Toast Notification**.
 2. **Uji Form Tambah Data & Database (`/pasien/baru` & `/kunjungan/baru`)**
-   - Pada peran **Resepsionis**, buka menu **Data Pasien → + Pasien Baru**, isi identitas pasien, lalu simpan. Data baru akan tersimpan ke MySQL dan langsung muncul di tabel `/pasien`.
+   - Pada peran **Resepsionis**, buka menu **Data Pasien → + Pasien Baru**, isi identitas pasien, lalu simpan. Data baru akan tersimpan ke MySQL Railway dan langsung muncul di tabel `/pasien`.
    - Buka **Daftarkan Kunjungan** untuk menambahkan pasien ke antrean hari ini di `/antrean`.
 3. **Uji Search, Filter, Loading Skeleton & Empty State (`/pasien` & `/antrean`)**
    - Gunakan kolom pencarian nama/NIK/No. RM atau filter status. Saat mengetik kata kunci yang tidak cocok (misalnya `zzzzz`), sistem menampilkan **Empty State** informatif beserta tombol **Reset**.
@@ -89,15 +90,16 @@ Selama pengembangan Modul 8, AI digunakan sebagai asisten pengkodean bertahap de
 | :--- | :--- | :--- |
 | **1. UX States Global** | *"Pertahankan seluruh class styling `clinic.css` yang sudah ada. Tambahkan script `clinic-ux.js` untuk Loading Skeleton, tombol loading saat submit, Empty State dengan tombol reset, offline error banner, Toast Notification, serta validasi inline & `.trim()`."* | Diuji langsung di browser pada form Login, Register, Pasien Baru, dan Antrean; disesuaikan posisi toast agar tidak menumpuk dengan tombol *logout* di layar kecil (*mobile*). |
 | **2. Sidebar & Dashboard Dinamis 4 Peran** | *"Ubah layout sidebar dan dashboard agar otomatis menyesuaikan `session('user_role')` untuk Resepsionis, Perawat, Dokter, dan Apoteker tanpa merusak tampilan Resepsionis yang sudah berjalan."* | Memisahkan rute klinis & farmasi ke view Blade masing-masing (`/ttv`, `/pemeriksaan`, `/riwayat`, `/resep`, `/stok`) serta menambahkan kondisi tampilan khusus Apoteker pada `/laporan-harian`. |
-| **3. Penyelarasan Database SQL** | *"Perbarui `klinik_sehat.sql` agar menyertakan 4 akun demo (resepsionis, dokter, perawat, apoteker) dengan password seragam dan struktur kolom aman saat di-import."* | Ditemukan kolom `nohp` bertipe `int(10)` yang memotong angka nol di depan nomor HP; diperbaiki manual menjadi `varchar(20)` dan nilai `AUTO_INCREMENT` tabel `users` dinaikkan ke `5`. |
+| **3. Penyelarasan Database SQL & Backend Controller** | *"Perbarui `klinik_sehat.sql` agar menyertakan 4 akun demo (resepsionis, dokter, perawat, apoteker) dengan password seragam dan hubungkan seluruh rute operasional ke controller Laravel."* | Ditemukan kolom `nohp` bertipe `int(10)` yang memotong angka nol di depan nomor HP; diperbaiki manual menjadi `varchar(20)` dan nilai `AUTO_INCREMENT` tabel `users` dinaikkan ke `5`. |
 | **4. Integrasi Logo & Perbaikan Halaman Auth** | *"Pasang logo `public/images/logo-klinik.png` dan favicon di layout utama serta halaman autentikasi."* | Ditemukan *bug* pada file `forget-password.blade.php` yang sempat tertimpa kode dashboard, typo selector CSS `- {` menjadi `* {`, serta tag penutup `</html>` ganda di `register.blade.php`; seluruhnya diperbaiki dan diuji ulang di browser. |
+| **5. Deployment Cloud Railway & Perbaikan Skema HTTPS** | *"Konfigurasikan deployment Laravel dan database MySQL `klinik_sehat.sql` ke Railway agar dapat diakses publik tanpa error aset CSS maupun peringatan keamanan browser pada form."* | Menambahkan variabel `ASSET_URL=https://${{RAILWAY_PUBLIC_DOMAIN}}` di Railway agar aset CSS/JS termuat sempurna, serta menambahkan `URL::forceScheme('https')` pada `routes/web.php` untuk mengatasi peringatan *mixed content* saat submit form di balik proxy Railway. |
 
 ---
 
 ## Alur Git & Kolaborasi
 
-- Pengembangan dikerjakan pada branch terpisah **`feat/dynamic-data`** tanpa mengubah branch `main` secara langsung.
-- Perubahan digabungkan ke branch `main` melalui mekanisme **Pull Request (PR #3)** setelah pengecekan konflik dan pengujian lokal selesai.
+- Pengembangan dikerjakan pada branch fitur terpisah (**`feat/dynamic-data`** dan **`feat/backend-klinik`**) tanpa mengubah branch `main` secara langsung.
+- Seluruh perubahan digabungkan ke branch `main` melalui mekanisme **Pull Request** setelah pengujian fitur dan verifikasi deployment selesai.
 
 ---
 
