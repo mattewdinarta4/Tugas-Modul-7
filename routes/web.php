@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ClinicalController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\PharmacyController;
 use App\Http\Controllers\QueueController;
+use App\Http\Controllers\TtvController;
 use App\Http\Controllers\VisitController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,20 +25,38 @@ Route::post('/lupa-password', [AuthController::class, 'sendResetLink'])->name('p
 Route::middleware('receptionist')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/antrean', [QueueController::class, 'index'])->name('queue.index');
+
+    // Data Pasien (termasuk fitur edit dari Kak Matt)
     Route::get('/pasien', [PatientController::class, 'index'])->name('patients.index');
     Route::get('/pasien/baru', [PatientController::class, 'create'])->name('patients.create');
     Route::post('/pasien', [PatientController::class, 'store'])->name('patients.store');
+    Route::put('/patients/{patient}', [PatientController::class, 'update'])->name('patients.update');
+
+    // Kunjungan & Transisi Status Antrean
     Route::get('/kunjungan/baru', [VisitController::class, 'create'])->name('visits.create');
     Route::post('/kunjungan', [VisitController::class, 'store'])->name('visits.store');
     Route::get('/kunjungan/{visit}', [VisitController::class, 'show'])->name('visits.show');
     Route::post('/kunjungan/{visit}/check-in', [VisitController::class, 'checkIn'])->name('visits.checkin');
-    Route::view('/laporan-harian', 'reports.index')->name('reports.index');
-    Route::view('/profil-pengaturan', 'settings.index')->name('settings.index');
+    Route::post('/kunjungan/{visit}/mulai-periksa', [VisitController::class, 'startExam'])->name('visits.startExam');
+    Route::patch('/kunjungan/{visit}/selesai', [VisitController::class, 'complete'])->name('visits.complete');
+    Route::patch('/kunjungan/{visit}/batal', [VisitController::class, 'cancel'])->name('visits.cancel');
 
-    // Halaman terpisah untuk Perawat, Dokter, dan Apoteker
-    Route::view('/ttv', 'nurse.ttv', ['title' => 'Input Tanda Vital - Klinik Sehat'])->name('ttv.index');
-    Route::view('/pemeriksaan', 'clinical.exam', ['title' => 'Pemeriksaan - Klinik Sehat'])->name('exam.index');
-    Route::view('/riwayat', 'clinical.history', ['title' => 'Riwayat Medis - Klinik Sehat'])->name('history.index');
-    Route::view('/resep', 'pharmacy.rx', ['title' => 'E-Resep - Klinik Sehat'])->name('rx.index');
-    Route::view('/stok', 'pharmacy.stock', ['title' => 'Stok Obat - Klinik Sehat'])->name('stock.index');
+    // Perawat: Input Tanda Vital
+    Route::get('/ttv', [TtvController::class, 'index'])->name('ttv.index');
+    Route::post('/ttv', [TtvController::class, 'store'])->name('ttv.store');
+
+    // Dokter & Perawat: Pemeriksaan, Anamnesis & Riwayat Medis
+    Route::get('/pemeriksaan', [ClinicalController::class, 'exam'])->name('exam.index');
+    Route::post('/pemeriksaan', [ClinicalController::class, 'storeExam'])->name('exam.store');
+    Route::get('/riwayat', [ClinicalController::class, 'history'])->name('history.index');
+
+    // Apoteker & Dokter: E-Resep, Stok Obat & Laporan Harian
+    Route::get('/resep', [PharmacyController::class, 'rxIndex'])->name('rx.index');
+    Route::patch('/resep/{prescription}/status', [PharmacyController::class, 'updateRxStatus'])->name('rx.status');
+    Route::get('/stok', [PharmacyController::class, 'stockIndex'])->name('stock.index');
+    Route::post('/stok/tambah', [PharmacyController::class, 'restock'])->name('stock.restock');
+    Route::post('/stok/obat-baru', [PharmacyController::class, 'storeMedicine'])->name('stock.store');
+    Route::get('/laporan-harian', [PharmacyController::class, 'reports'])->name('reports.index');
+
+    Route::view('/profil-pengaturan', 'settings.index')->name('settings.index');
 });
