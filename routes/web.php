@@ -9,6 +9,11 @@ use App\Http\Controllers\QueueController;
 use App\Http\Controllers\TtvController;
 use App\Http\Controllers\VisitController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\URL;
+
+if (config('app.env') === 'production' || isset($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+    URL::forceScheme('https');
+}
 
 Route::get('/', fn () => redirect()->route('login'));
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
