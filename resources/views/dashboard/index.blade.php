@@ -95,7 +95,7 @@
 <div class="dashboard-page">
     <div class="page-head">
         <div>
-            <h1>Selamat {{ $greeting }}, {{ $userName }}</h1>
+            <h1>Selamattt {{ $greeting }}, {{ $userName }}</h1>
             <p>{{ now()->translatedFormat('l, d F Y') }} &middot; {{ $roleLabel }}</p>
         </div>
     </div>
